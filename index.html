@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEET UG 3D Spatial Hub</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --surface-1: rgba(17, 25, 44, 0.72);
+      --surface-2: rgba(24, 35, 60, 0.85);
+      --stroke: rgba(148, 163, 184, 0.18);
+      --accent-teal: #2dd4bf;
+      --accent-blue: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-violet: #a78bfa;
+      --accent-coral: #fb7185;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, #0f1c38 0%, #060913 55%, #03050a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #spatial-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .main-wrapper {
+      position: relative;
+      z-index: 5;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 98px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .profile-capsule {
+      background: var(--surface-1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .user-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-3d-cube {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #2dd4bf, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 10px 22px rgba(45, 212, 191, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .user-details h1 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-size: 0.64rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--accent-teal);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      font-weight: 700;
+    }
+
+    .user-details p {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .profile-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-action {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--stroke);
+      color: var(--text-primary);
+      padding: 8px 11px;
+      border-radius: 13px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .kpi-item {
+      background: rgba(9, 13, 24, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .kpi-num { font-size: 0.94rem; font-weight: 800; }
+    .kpi-lbl { font-size: 0.62rem; color: var(--text-secondary); text-transform: uppercase; margin-top: 2px; }
+
+    .lab3d-showcase {
+      position: relative;
+      background: linear-gradient(125deg, rgba(13, 148, 136, 0.28), rgba(37, 99, 235, 0.25), rgba(15, 23, 42, 0.92));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lab3d-showcase:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-teal);
+    }
+
+    .lab3d-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lab3d-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #14b8a6, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(20, 184, 166, 0.45);
+    }
+
+    .lab3d-copy h2 {
+      font-size: 1.14rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab3d-chip {
+      font-size: 0.64rem;
+      background: var(--accent-teal);
+      color: #041014;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 900;
+    }
+
+    .lab3d-copy p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.42;
+    }
+
+    .lab3d-cta {
+      background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+      color: #041014;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(45, 212, 191, 0.35);
+    }
+
+    @media (max-width: 600px) {
+      .lab3d-showcase {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .lab3d-cta {
+        width: 100%;
+        text-align: center;
+      }
+      .kpi-ribbon {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bar-head h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #e2e8f0;
+    }
+
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .f-chip {
+      background: var(--surface-1);
+      border: 1px solid var(--stroke);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .f-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .bento-modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .bento-modules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bento-card {
+      background: var(--surface-1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--stroke);
+      border-radius: 22px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--surface-2);
+    }
+
+    .bento-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bento-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .bento-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bento-mid { margin-top: 12px; }
+    .bento-mid h2 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .bento-mid p { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.42; }
+
+    .bento-meter { margin-top: 13px; }
+    .meter-text { display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .meter-bar { width: 100%; height: 6px; background: rgba(9, 13, 24, 0.9); border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 99px; }
+
+    .bento-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .syllabus-card {
+      background: var(--surface-1);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--stroke);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .ch-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+
+    .ch-row {
+      background: rgba(11, 17, 32, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ch-meta h4 { font-size: 0.88rem; font-weight: 700; }
+    .ch-meta span { font-size: 0.72rem; color: var(--text-secondary); display: block; margin-top: 2px; }
+
+    .ch-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tag-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      cursor: pointer;
+    }
+    .tag-btn.gold {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-gold);
+    }
+
+    #portal-plugin-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 15, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay-modal.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: #0d1426;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding-bottom: 11px;
+      margin-bottom: 13px;
+    }
+
+    .btn-x {
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--accent-coral);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-dock {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 560px;
+      background: rgba(13, 20, 38, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 7px 6px;
+      display: flex;
+      justify-content: space-around;
+      z-index: 40;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 12px;
+    }
+
+    .nav-item.active { color: var(--accent-teal); background: rgba(45, 212, 191, 0.14); }
+    .nav-item.lab-link { color: var(--accent-blue); }
+    .nav-item span.ico { font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+
+  <canvas id="spatial-3d-canvas"></canvas>
+
+  <div class="main-wrapper">
+
+    <header class="profile-capsule">
+      <div class="profile-row">
+        <div class="user-identity">
+          <div class="avatar-3d-cube">🩺</div>
+          <div class="user-details">
+            <h1>Ankit Yadav <span class="tag-pill">NEET UG</span></h1>
+            <p>🎯 Target: 685+ / 720 &nbsp;•&nbsp; Hindi & English Medium</p>
+          </div>
+        </div>
+        <div class="profile-controls">
+          <button class="pill-action" onclick="NEETPortal.open('rank')">📊 AIR #1,420</button>
+          <button class="pill-action" onclick="NEETPortal.open('profile')">⚙️</button>
+        </div>
+      </div>
+
+      <div class="kpi-ribbon" id="profile-kpi-ribbon">
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#38bdf8;">2,480</div>
+          <div class="kpi-lbl">PYQs Solved</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#2dd4bf;">18 / 25</div>
+          <div class="kpi-lbl">Mock Tests</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#fbbf24;">84.6%</div>
+          <div class="kpi-lbl">Accuracy</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#a78bfa;">🔥 24 Days</div>
+          <div class="kpi-lbl">Streak</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="lab3d-showcase" onclick="window.location.href='lab3d.html'">
+      <div class="lab3d-info">
+        <div class="lab3d-badge-icon">🧬</div>
+        <div class="lab3d-copy">
+          <h2>3D Models Lab <span class="lab3d-chip">INTERACTIVE 3D</span></h2>
+          <p>Chemistry Molecules, Hybridization, Cis/Trans Isomers, DNA Helix, Polymers & 3D Structural Views.</p>
+        </div>
+      </div>
+      <button class="lab3d-cta" onclick="event.stopPropagation(); window.location.href='lab3d.html'">Open 3D Lab →</button>
+    </section>
+
+    <div class="bar-head">
+      <h3>📚 NEET Preparation Modules</h3>
+      <div class="filter-strip">
+        <button class="f-chip active" onclick="NEETPortal.filterChapters('all', this)">All</button>
+        <button class="f-chip" onclick="NEETPortal.filterChapters('biology', this)">🌿 Biology</button>
+        <button class="f-chip" onclick="NEETPortal.filterChapters('chemistry', this)">⚗️ Chemistry</button>
+        <button class="f-chip" onclick="NEETPortal.filterChapters('physics', this)">⚛️ Physics</button>
+      </div>
+    </div>
+
+    <section class="bento-modules-grid" id="bento-modules-grid"></section>
+
+    <section class="syllabus-card">
+      <div class="bar-head">
+        <h3>🎯 High-Weightage NEET Chapters</h3>
+        <span style="font-size:0.73rem; color:var(--accent-teal); font-weight:700;">Tap to Launch</span>
+      </div>
+      <div class="ch-stack" id="syllabus-chapter-stack"></div>
+    </section>
+
+    <div id="portal-plugin-zone"></div>
+
+  </div>
+
+  <div class="overlay-modal" id="portal-modal" onclick="if(event.target===this) NEETPortal.close()">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="portal-modal-title" style="font-size:1.02rem; color:var(--accent-teal);">Details</h3>
+        <button class="btn-x" onclick="NEETPortal.close()">✕</button>
+      </div>
+      <div id="portal-modal-body"></div>
+    </div>
+  </div>
+
+  <nav class="nav-dock" id="portal-nav-dock">
+    <button class="nav-item active" onclick="NEETPortal.close()"><span class="ico">🏠</span>Home</button>
+    <button class="nav-item lab-link" onclick="window.location.href='lab3d.html'"><span class="ico">🧬</span>3D Lab</button>
+    <button class="nav-item" onclick="NEETPortal.open('pyq')"><span class="ico">📚</span>PYQs</button>
+    <button class="nav-item" onclick="NEETPortal.open('test')"><span class="ico">⏱️</span>Tests</button>
+    <button class="nav-item" onclick="NEETPortal.open('notes')"><span class="ico">📝</span>Notes</button>
+    <button class="nav-item" onclick="NEETPortal.open('rank')"><span class="ico">📊</span>Rank</button>
+  </nav>
+
+  <script>
+    (function initSpatialScene() {
+      const canvas = document.getElementById("spatial-3d-canvas");
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 15);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+      const light1 = new THREE.PointLight(0x2dd4bf, 2.2, 40);
+      light1.position.set(7, 8, 9);
+      scene.add(light1);
+
+      const light2 = new THREE.PointLight(0x38bdf8, 1.8, 40);
+      light2.position.set(-8, -7, 8);
+      scene.add(light2);
+
+      const coreGroup = new THREE.Group();
+      coreGroup.position.set(3.8, 1.2, -3.5);
+      scene.add(coreGroup);
+
+      const geoCore = new THREE.IcosahedronGeometry(2.2, 2);
+      const wireCore = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, wireframe: true, transparent: true, opacity: 0.18 });
+      const coreMesh = new THREE.Mesh(geoCore, wireCore);
+      coreGroup.add(coreMesh);
+
+      const ringColors = [0x2dd4bf, 0x38bdf8, 0xa78bfa];
+      const electrons = [];
+      ringColors.forEach((col, idx) => {
+        const ringGeo = new THREE.TorusGeometry(3.2 + idx * 0.45, 0.025, 12, 80);
+        const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.32 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 3 + idx * 0.55;
+        ring.rotation.y = idx * 0.7;
+        coreGroup.add(ring);
+
+        const eMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 16, 16),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.6 })
+        );
+        ring.add(eMesh);
+        electrons.push({ mesh: eMesh, radius: 3.2 + idx * 0.45, speed: 0.015 + idx * 0.005, angle: idx * 2 });
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        coreMesh.rotation.y += 0.003;
+        coreMesh.rotation.x += 0.002;
+        electrons.forEach((el) => {
+          el.angle += el.speed;
+          el.mesh.position.set(Math.cos(el.angle) * el.radius, Math.sin(el.angle) * el.radius, 0);
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    window.NEETPortal = (function () {
+      const modules = [
+        {
+          id: "pyq",
+          icon: "📚",
+          iconBg: "linear-gradient(135deg, #0284c7, #38bdf8)",
+          badge: "37 YRS NTA PYQ",
+          badgeColor: "#38bdf8",
+          title: "Chapter-Wise PYQ Bank",
+          desc: "1988–2026 ke NCERT line-by-line MCQs, Assertion-Reason aur statement questions.",
+          meterLabel: "Syllabus Solved",
+          meterValue: "74%",
+          meterPct: 74,
+          meterColor: "linear-gradient(90deg, #0284c7, #38bdf8)",
+          ctaLeft: "Practice PYQs →",
+          ctaRight: "9,800+ Qs",
+          ctaColor: "#38bdf8",
+          onClick: () => openModal("pyq")
+        },
+        {
+          id: "test",
+          icon: "⏱️",
+          iconBg: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+          badge: "LIVE NTA CBT",
+          badgeColor: "#2dd4bf",
+          title: "All-India Test Series",
+          desc: "180 Questions • 180 Mins • Real-time (+4 / -1) marking aur OMR speed tracker.",
+          meterLabel: "Avg Mock Score",
+          meterValue: "642 / 720",
+          meterPct: 89,
+          meterColor: "linear-gradient(90deg, #0d9488, #2dd4bf)",
+          ctaLeft: "Attempt Mock →",
+          ctaRight: "25 Full Tests",
+          ctaColor: "#2dd4bf",
+          onClick: () => openModal("test")
+        },
+        {
+          id: "notes",
+          icon: "📝",
+          iconBg: "linear-gradient(135deg, #d97706, #fbbf24)",
+          badge: "NCERT NICHOD",
+          badgeColor: "#fbbf24",
+          title: "HD Short Notes & Mindmaps",
+          desc: "Quick revision PDFs, Physics formula sheets, Organic reactions aur NCERT tables.",
+          meterLabel: "Revision Deck",
+          meterValue: "68 / 96 Ch",
+          meterPct: 71,
+          meterColor: "linear-gradient(90deg, #d97706, #fbbf24)",
+          ctaLeft: "Open Notes →",
+          ctaRight: "All 96 Chapters",
+          ctaColor: "#fbbf24",
+          onClick: () => openModal("notes")
+        },
+        {
+          id: "rank",
+          icon: "📊",
+          iconBg: "linear-gradient(135deg, #7c3aed, #a78bfa)",
+          badge: "AI ANALYZER",
+          badgeColor: "#a78bfa",
+          title: "Rank & Deep Analysis",
+          desc: "Subject-wise accuracy, weak chapters detection aur All-India Rank predictor.",
+          meterLabel: "Predicted Percentile",
+          meterValue: "99.42 %ile",
+          meterPct: 92,
+          meterColor: "linear-gradient(90deg, #7c3aed, #a78bfa)",
+          ctaLeft: "View Analysis →",
+          ctaRight: "AIR ~1,420",
+          ctaColor: "#a78bfa",
+          onClick: () => openModal("rank")
+        }
+      ];
+
+      const chapters = [
+        { sub: "biology", title: "Human Physiology & Neural Control", meta: "Weightage: 18% • 145 PYQs • Class 11", pyq: "145 PYQs" },
+        { sub: "biology", title: "Molecular Basis of Inheritance (DNA/RNA)", meta: "Weightage: 14% • 130 PYQs • Class 12", pyq: "130 PYQs" },
+        { sub: "chemistry", title: "Coordination Compounds & Hybridization", meta: "Weightage: 9% • 95 PYQs • 3D Shapes", pyq: "95 PYQs" },
+        { sub: "chemistry", title: "Chemical Bonding & VSEPR Theory", meta: "Weightage: 10% • 110 PYQs • 3D VSEPR", pyq: "110 PYQs" },
+        { sub: "physics", title: "Electrostatics & Current Electricity", meta: "Weightage: 14% • 125 PYQs • Formula Deck", pyq: "125 PYQs" },
+        { sub: "physics", title: "Modern Physics & Semiconductor Devices", meta: "Weightage: 12% • 105 PYQs • High Scoring", pyq: "105 PYQs" }
+      ];
+
+      const modalHandlers = {
+        pyq: () => ({
+          title: "📚 37-Year NEET PYQ Bank",
+          html: `
+            <div class="ch-stack">
+              <div class="ch-row"><div class="ch-meta"><h4>🌿 Biology PYQs (1988–2026)</h4><span>3,850 Questions • NCERT Page Tagged</span></div><button class="tag-btn">Start</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>⚗️ Chemistry PYQs (Organic/Inorganic/Physical)</h4><span>2,980 Questions • 3D Mechanism</span></div><button class="tag-btn">Start</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>⚛️ Physics PYQs (Numerical + Assertion)</h4><span>2,970 Questions • Step-by-Step Sol</span></div><button class="tag-btn">Start</button></div>
+            </div>`
+        }),
+        test: () => ({
+          title: "⏱️ NTA CBT Mock Test Series",
+          html: `
+            <div class="ch-stack">
+              <div class="ch-row"><div class="ch-meta"><h4>🔥 All-India Major Test #19 (Full Syllabus)</h4><span>720 Marks • 180 Questions • Live Rank</span></div><button class="tag-btn">Attempt</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>🧬 Biology 360/360 Speed Drill</h4><span>90 Questions • 45 Minutes</span></div><button class="tag-btn">Attempt</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>⚗️ Inorganic + Coordination Chemistry Test</h4><span>45 Questions • 40 Minutes</span></div><button class="tag-btn">Attempt</button></div>
+            </div>`
+        }),
+        notes: () => ({
+          title: "📝 NCERT Short Notes & Mindmaps",
+          html: `
+            <div class="ch-stack">
+              <div class="ch-row"><div class="ch-meta"><h4>⚛️ Complete Physics Formula Handbook</h4><span>All 29 Chapters • 1-Page Mindmaps</span></div><button class="tag-btn gold">Read PDF</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>🌿 NCERT Biology Tables & Scientists</h4><span>All Examples, Dates & Cycles</span></div><button class="tag-btn gold">Read PDF</button></div>
+              <div class="ch-row"><div class="ch-meta"><h4>⚗️ Organic Named Reactions & Reagents</h4><span>Complete Class 11 & 12 Summary</span></div><button class="tag-btn gold">Read PDF</button></div>
+            </div>`
+        }),
+        rank: () => ({
+          title: "📊 Rank & Subject Accuracy Analysis",
+          html: `
+            <div style="background:rgba(45,212,191,0.12); border:1px solid rgba(45,212,191,0.35); border-radius:14px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div><span style="font-size:0.72rem; color:#94a3b8;">PREDICTED AIR</span><h2 style="color:#2dd4bf; font-size:1.35rem;">#1,420</h2></div>
+              <div style="text-align:right;"><span style="font-size:0.72rem; color:#94a3b8;">AVG SCORE</span><h2 style="color:#38bdf8; font-size:1.35rem;">642 / 720</h2></div>
+            </div>
+            <div class="ch-stack">
+              <div><div class="meter-text"><span>🌿 Biology (332 / 360)</span><span style="color:#2dd4bf;">92%</span></div><div class="meter-bar"><div class="meter-fill" style="width:92%; background:#2dd4bf;"></div></div></div>
+              <div><div class="meter-text"><span>⚗️ Chemistry (162 / 180)</span><span style="color:#38bdf8;">86%</span></div><div class="meter-bar"><div class="meter-fill" style="width:86%; background:#38bdf8;"></div></div></div>
+              <div><div class="meter-text"><span>⚛️ Physics (148 / 180)</span><span style="color:#fbbf24;">78%</span></div><div class="meter-bar"><div class="meter-fill" style="width:78%; background:#fbbf24;"></div></div></div>
+            </div>`
+        }),
+        profile: () => ({
+          title: "🩺 Student Profile & Target Settings",
+          html: `
+            <div class="ch-stack">
+              <div class="ch-row"><div class="ch-meta"><h4>Name: Ankit Yadav</h4><span>Stream: PCB • NEET UG Aspirant</span></div></div>
+              <div class="ch-row"><div class="ch-meta"><h4>Target Score: 685+ Marks</h4><span>Dream College: AIIMS / Top Govt Medical College</span></div></div>
+              <div class="ch-row"><div class="ch-meta"><h4>Daily Goal: 120 PYQs + 1 Revision Slot</h4><span>Status: Active (24-Day Streak 🔥)</span></div></div>
+            </div>`
+        })
+      };
+
+      function renderModules() {
+        const grid = document.getElementById("bento-modules-grid");
+        if (!grid) return;
+        grid.innerHTML = modules.map((m, idx) => `
+          <div class="bento-card" data-mod-idx="${idx}">
+            <div>
+              <div class="bento-top">
+                <div class="bento-ico" style="background:${m.iconBg};">${m.icon}</div>
+                <span class="bento-badge" style="color:${m.badgeColor};">${m.badge}</span>
+              </div>
+              <div class="bento-mid">
+                <h2>${m.title}</h2>
+                <p>${m.desc}</p>
+              </div>
+            </div>
+            <div>
+              <div class="bento-meter">
+                <div class="meter-text"><span>${m.meterLabel}</span><span>${m.meterValue}</span></div>
+                <div class="meter-bar"><div class="meter-fill" style="width:${m.meterPct}%; background:${m.meterColor};"></div></div>
+              </div>
+              <div class="bento-foot" style="color:${m.ctaColor};">
+                <span>${m.ctaLeft}</span>
+                <span>${m.ctaRight}</span>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        grid.querySelectorAll(".bento-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const mod = modules[Number(card.dataset.modIdx)];
+            if (mod && typeof mod.onClick === "function") mod.onClick();
+          });
+        });
+      }
+
+      function renderChapters(filter = "all") {
+        const stack = document.getElementById("syllabus-chapter-stack");
+        if (!stack) return;
+        const list = filter === "all" ? chapters : chapters.filter((c) => c.sub === filter);
+        stack.innerHTML = list.map((c) => `
+          <div class="ch-row">
+            <div class="ch-meta">
+              <h4>${c.title}</h4>
+              <span>${c.meta}</span>
+            </div>
+            <div class="ch-actions">
+              <button class="tag-btn" onclick="NEETPortal.open('pyq')">${c.pyq}</button>
+              <button class="tag-btn gold" onclick="NEETPortal.open('notes')">Notes</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function openModal(key) {
+        const handler = modalHandlers[key];
+        if (!handler) return;
+        const data = handler();
+        document.getElementById("portal-modal-title").textContent = data.title;
+        document.getElementById("portal-modal-body").innerHTML = data.html;
+        document.getElementById("portal-modal").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("portal-modal").classList.remove("open");
+      }
+
+      return {
+        init() {
+          renderModules();
+          renderChapters("all");
+        },
+        open: openModal,
+        close: closeModal,
+        filterChapters(sub, btn) {
+          document.querySelectorAll(".f-chip").forEach((b) => b.classList.remove("active"));
+          if (btn) btn.classList.add("active");
+          renderChapters(sub);
+        },
+        registerModule(modObj) {
+          modules.push(modObj);
+          renderModules();
+        },
+        registerModal(key, fn) {
+          modalHandlers[key] = fn;
+        },
+        mountWidget(htmlString) {
+          const zone = document.getElementById("portal-plugin-zone");
+          if (zone) {
+            const div = document.createElement("div");
+            div.innerHTML = htmlString;
+            zone.appendChild(div);
+          }
+        }
+      };
+    })();
+
+    NEETPortal.init();
+  </script>
+
+  <script src="js/step2_pyqAdmin.js"></script>
+  <script src="js/step3_ultra3dBg.js"></script>
+  <script src="js/step4_fullPyqChapters.js"></script>
+  <script src="js/step5_clickFix.js"></script>
+  <script src="js/step6_fullChaptersDriveAdmin.js"></script>
+  <script src="js/step7_stealthAdminKey.js"></script>
+    <script src="js/step8_universalOptionAdder.js"></script>
+  <script src="js/step9_liveStudioCustomizer.js"></script>
+    <script src="js/step10_studioFormFix.js"></script>
+    <script>
+document.addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!btn) return;
+  var label = (btn.innerText || btn.textContent || "").replace(/\s+/g, " ").trim();
+  if (label.indexOf("Add Topic/Test/Note") === -1) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  var old = document.getElementById("direct-studio-add-box");
+  if (old) { old.remove(); return; }
+
+  var box = document.createElement("div");
+  box.id = "direct-studio-add-box";
+  box.style.cssText = "position:fixed;top:64px;left:12px;right:12px;max-width:500px;margin:0 auto;z-index:9999;background:#070e1d;border:2px solid #2dd4bf;border-radius:16px;padding:14px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.9);";
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+      '<strong style="color:#2dd4bf;font-size:13px;">➕ Add Topic / Test / Note</strong>' +
+      '<button type="button" id="dir-add-x" style="background:#1e293b;color:#fb7185;border:1px solid #fb7185;border-radius:8px;padding:2px 8px;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+      '<select id="dir-sec" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;">' +
+        '<option value="chapters">Chapter / PYQ</option>' +
+        '<option value="tests">Mock Test</option>' +
+        '<option value="notes">Short Notes</option>' +
+        '<option value="syllabus">High-Weightage</option>' +
+      '</select>' +
+      '<select id="dir-sub" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;">' +
+        '<option value="biology">Biology</option>' +
+        '<option value="chemistry">Chemistry</option>' +
+        '<option value="physics">Physics</option>' +
+      '</select>' +
+    '</div>' +
+    '<input id="dir-en" type="text" placeholder="Title (English) *" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" />' +
+    '<input id="dir-hi" type="text" placeholder="शीर्षक (हिंदी - वैकल्पिक)" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" />' +
+    '<input id="dir-drv" type="text" placeholder="Google Drive Link (वैकल्पिक)" style="width:100%;padding:8px;margin-bottom:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" />' +
+    '<button type="button" id="dir-save" style="width:100%;padding:10px;border-radius:10px;background:#064e3b;color:#6ee7b7;border:1px solid #2dd4bf;font-weight:800;cursor:pointer;">💾 Save</button>' +
+    '<div id="dir-status" style="font-size:12px;margin-top:6px;color:#2dd4bf;"></div>';
+
+  document.body.appendChild(box);
+
+  document.getElementById("dir-add-x").onclick = function () { box.remove(); };
+  document.getElementById("dir-save").onclick = function () {
+    var titleEn = (document.getElementById("dir-en").value || "").trim();
+    var st = document.getElementById("dir-status");
+    if (!titleEn) { st.style.color = "#fb7185"; st.textContent = "English Title ज़रूरी है।"; return; }
+
+    var key = "neet_portal_custom_items_v1";
+    var data = { chapters: [], tests: [], notes: [], syllabus: [] };
+    try { data = Object.assign(data, JSON.parse(localStorage.getItem(key) || "{}")); } catch (err) {}
+
+    var sec = document.getElementById("dir-sec").value;
+    data[sec].unshift({
+      id: "itm_" + Date.now(),
+      sub: document.getElementById("dir-sub").value,
+      cls: "11/12",
+      titleEn: titleEn,
+      titleHi: (document.getElementById("dir-hi").value || "").trim(),
+      driveUrl: (document.getElementById("dir-drv").value || "").trim(),
+      meta: "Custom Added"
+    });
+    localStorage.setItem(key, JSON.stringify(data));
+    st.style.color = "#6ee7b7";
+    st.textContent = "✓ सेव हो गया!";
+    document.getElementById("dir-en").value = "";
+    document.getElementById("dir-hi").value = "";
+    document.getElementById("dir-drv").value = "";
+  };
+}, true);
+</script>
+<script>
+(function () {
+  function showModalBox(titleText, innerHtml) {
+    var modal = document.getElementById("portal-modal");
+    var titleEl = document.getElementById("portal-modal-title");
+    var bodyEl = document.getElementById("portal-modal-body");
+
+    if (modal && titleEl && bodyEl) {
+      titleEl.textContent = titleText;
+      bodyEl.innerHTML = innerHtml;
+      modal.classList.add("open");
+      modal.classList.add("active");
+      modal.style.setProperty("display", "flex", "important");
+      modal.style.setProperty("opacity", "1", "important");
+      modal.style.setProperty("visibility", "visible", "important");
+      modal.style.setProperty("pointer-events", "auto", "important");
+      modal.style.setProperty("z-index", "9999", "important");
+      return;
+    }
+
+    var old = document.getElementById("fallback-test-modal");
+    if (old) old.remove();
+
+    var box = document.createElement("div");
+    box.id = "fallback-test-modal";
+    box.style.cssText =
+      "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:14px;";
+    box.innerHTML =
+      '<div style="width:100%;max-width:520px;max-height:82vh;overflow-y:auto;background:#070e1d;border:1.5px solid #2dd4bf;border-radius:16px;padding:16px;color:#fff;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+          '<strong style="color:#2dd4bf;font-size:15px;">' + titleText + "</strong>" +
+          '<button type="button" id="fb-modal-close" style="background:#1e293b;color:#fb7185;border:1px solid #fb7185;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>' +
+        "</div>" +
+        innerHtml +
+      "</div>";
+
+    document.body.appendChild(box);
+    document.getElementById("fb-modal-close").onclick = function () {
+      box.remove();
+    };
+  }
+
+  function openTestSeries() {
+    var tests = [];
+    try {
+      var raw = JSON.parse(localStorage.getItem("neet_portal_custom_items_v1") || "{}");
+      if (Array.isArray(raw.tests)) tests = raw.tests;
+    } catch (e) {}
+
+    var listHtml = tests.length
+      ? tests.map(function (t, i) {
+          var sub = (t.sub || "biology").toUpperCase();
+          var safeTitle = String(t.titleEn || "").replace(/"/g, "&quot;");
+          var safeDrive = String(t.driveUrl || "").replace(/"/g, "&quot;");
+          return (
+            '<div style="background:#0c192e;border:1px solid #2dd4bf;border-radius:12px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<div>' +
+                '<div style="font-size:13.5px;font-weight:800;color:#5eead4;">' + (i + 1) + ". " + t.titleEn + (t.titleHi ? (" (" + t.titleHi + ")") : "") + "</div>" +
+                '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + sub + (t.driveUrl ? " • Google Drive Link" : " • Practice Test") + "</div>" +
+              "</div>" +
+              '<button type="button" class="fb-start-test-btn" data-drive="' + safeDrive + '" data-sub="' + (t.sub || "biology") + '" data-title="' + safeTitle + '" style="padding:7px 12px;border-radius:8px;border:1px solid #2dd4bf;background:#064e3b;color:#6ee7b7;font-size:12px;font-weight:800;cursor:pointer;">Open</button>' +
+            "</div>"
+          );
+        }).join("")
+      : '<div style="padding:12px;border-radius:10px;background:#0f172a;border:1px dashed #334155;color:#94a3b8;font-size:12.5px;margin-bottom:10px;">अभी कोई Test नहीं जुड़ा है। Studio से <b>Mock Test</b> चुनकर जोड़ें।</div>';
+
+    var bodyHtml =
+      listHtml +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">' +
+        '<button type="button" class="fb-quick-sub" data-sub="biology" style="padding:9px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#7dd3fc;font-size:11.5px;font-weight:800;cursor:pointer;">🌿 Bio</button>' +
+        '<button type="button" class="fb-quick-sub" data-sub="chemistry" style="padding:9px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#7dd3fc;font-size:11.5px;font-weight:800;cursor:pointer;">⚗️ Chem</button>' +
+        '<button type="button" class="fb-quick-sub" data-sub="physics" style="padding:9px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#7dd3fc;font-size:11.5px;font-weight:800;cursor:pointer;">⚛️ Phy</button>' +
+      "</div>";
+
+    showModalBox("All-India Test Series", bodyHtml);
+  }
+
+  document.addEventListener("click", function (e) {
+    var startBtn = e.target && e.target.closest ? e.target.closest(".fb-start-test-btn") : null;
+    if (startBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var drv = startBtn.getAttribute("data-drive");
+      var sub = startBtn.getAttribute("data-sub") || "biology";
+      var ttl = startBtn.getAttribute("data-title") || "Test";
+      if (drv) {
+        window.open(drv, "_blank", "noopener");
+      } else if (window.NEETPYQEngine && typeof window.NEETPYQEngine.start === "function") {
+        window.NEETPYQEngine.start(sub);
+      } else {
+        alert(ttl);
+      }
+      return;
+    }
+
+    var quickBtn = e.target && e.target.closest ? e.target.closest(".fb-quick-sub") : null;
+    if (quickBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var qSub = quickBtn.getAttribute("data-sub") || "biology";
+      if (window.NEETPYQEngine && typeof window.NEETPYQEngine.start === "function") {
+        window.NEETPYQEngine.start(qSub);
+      } else {
+        alert(qSub.toUpperCase() + " Test");
+      }
+      return;
+    }
+
+    var el = e.target && e.target.closest ? e.target.closest("[data-module='test'], .bento-card, button, a") : null;
+    if (!el) return;
+    var txt = (el.innerText || el.textContent || "").toLowerCase();
+    var onclk = (el.getAttribute("onclick") || "").toLowerCase();
+    if (
+      el.getAttribute("data-module") === "test" ||
+      onclk.indexOf("'test'") !== -1 ||
+      onclk.indexOf('"test"') !== -1 ||
+      txt.indexOf("test series") !== -1 ||
+      txt.indexOf("mock test") !== -1
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openTestSeries();
+    }
+  }, true);
+})();
+</script>
+<script>
+(function () {
+  function forceCloseAllModals() {
+    var m = document.getElementById("portal-modal");
+    if (m) {
+      m.classList.remove("open");
+      m.classList.remove("active");
+      m.style.setProperty("display", "none", "important");
+    }
+    var fb = document.getElementById("fallback-test-modal");
+    if (fb) fb.remove();
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!target) return;
+
+    var closeBtn = target.closest
+      ? target.closest("#fb-modal-close, #portal-modal-close, .modal-close, [data-close], button")
+      : null;
+
+    if (closeBtn) {
+      var txt = (closeBtn.innerText || closeBtn.textContent || "").trim();
+      var isClose =
+        closeBtn.id === "fb-modal-close" ||
+        closeBtn.id === "portal-modal-close" ||
+        closeBtn.classList.contains("modal-close") ||
+        closeBtn.hasAttribute("data-close") ||
+        txt === "✕" ||
+        txt === "×" ||
+        txt.toLowerCase() === "close";
+
+      if (isClose) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        forceCloseAllModals();
+        return;
+      }
+    }
+
+    var m = document.getElementById("portal-modal");
+    if (m && target === m) {
+      forceCloseAllModals();
+    }
+  }, true);
+
+  window.clearSavedCustomTests = function () {
+    try {
+      var key = "neet_portal_custom_items_v1";
+      var raw = JSON.parse(localStorage.getItem(key) || "{}");
+      raw.tests = [];
+      localStorage.setItem(key, JSON.stringify(raw));
+      forceCloseAllModals();
+    } catch (err) {}
+  };
+})();
+</script>
+<script>
+(function () {
+  var QUIZ_LINK_KEY = "neet_drive_quiz_links_v1";
+
+  function getQuizLinks() {
+    try {
+      var d = JSON.parse(localStorage.getItem(QUIZ_LINK_KEY) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveQuizLinks(arr) {
+    try {
+      localStorage.setItem(QUIZ_LINK_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function toDirectOrViewUrl(url) {
+    if (!url) return "";
+    return url.trim();
+  }
+
+  function openQuizDriveModal() {
+    var old = document.getElementById("drive-quiz-hub-modal");
+    if (old) old.remove();
+
+    var links = getQuizLinks();
+
+    var listHtml = links.length
+      ? links.map(function (item, idx) {
+          var safeUrl = String(item.url || "").replace(/"/g, "&quot;");
+          return (
+            '<div style="background:#0c192e;border:1px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:13px;font-weight:800;color:#7dd3fc;word-break:break-word;">' + (idx + 1) + ". " + item.title + '</div>' +
+                '<div style="font-size:11px;color:#94a3b8;">' + (item.sub || "All").toUpperCase() + " • Drive Quiz Link</div>" +
+              '</div>' +
+              '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+                '<a href="' + safeUrl + '" target="_blank" rel="noopener" style="padding:7px 11px;border-radius:8px;background:#064e3b;color:#6ee7b7;border:1px solid #2dd4bf;font-size:12px;font-weight:800;text-decoration:none;">Open</a>' +
+                '<button type="button" data-del-idx="' + idx + '" class="dq-del-btn" style="padding:7px 9px;border-radius:8px;background:#3f1d2e;color:#fda4af;border:1px solid #fb7185;font-size:11.5px;font-weight:800;cursor:pointer;">✕</button>' +
+              '</div>' +
+            "</div>"
+          );
+        }).join("")
+      : '<div style="padding:10px;border-radius:10px;background:#0f172a;border:1px dashed #334155;color:#94a3b8;font-size:12px;margin-bottom:10px;">अभी कोई Quiz Drive Link सेव नहीं है। नीचे नाम और Drive लिंक डालकर Add करें।</div>';
+
+    var modal = document.createElement("div");
+    modal.id = "drive-quiz-hub-modal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:14px;";
+
+    modal.innerHTML =
+      '<div style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;background:#070e1d;border:1.5px solid #2dd4bf;border-radius:16px;padding:15px;color:#fff;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<strong style="color:#2dd4bf;font-size:14px;">🔗 Quiz via Google Drive Link</strong>' +
+          '<button type="button" id="dq-close-btn" style="background:#1e293b;color:#fb7185;border:1px solid #fb7185;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>' +
+        "</div>" +
+        listHtml +
+        '<div style="border-top:1px solid #1e293b;padding-top:10px;margin-top:8px;">' +
+          '<div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">नया Quiz Drive Link जोड़ें</div>' +
+          '<input id="dq-title" type="text" placeholder="Quiz का नाम (जैसे: Bio Mock Test 1) *" style="width:100%;padding:8px;margin-bottom:7px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" />' +
+          '<input id="dq-url" type="url" placeholder="Google Drive Link पेस्ट करें (https://...) *" style="width:100%;padding:8px;margin-bottom:7px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" />' +
+          '<select id="dq-sub" style="width:100%;padding:8px;margin-bottom:9px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;">' +
+            '<option value="biology">Biology</option>' +
+            '<option value="chemistry">Chemistry</option>' +
+            '<option value="physics">Physics</option>' +
+          "</select>" +
+          '<button type="button" id="dq-add-btn" style="width:100%;padding:10px;border-radius:10px;background:#064e3b;color:#6ee7b7;border:1px solid #2dd4bf;font-weight:800;cursor:pointer;">+ Save Drive Quiz Link</button>' +
+          '<div id="dq-msg" style="font-size:12px;margin-top:6px;color:#2dd4bf;"></div>' +
+        "</div>" +
+      "</div>";
+
+    document.body.appendChild(modal);
+
+    document.getElementById("dq-close-btn").onclick = function () {
+      modal.remove();
+    };
+
+    modal.querySelectorAll(".dq-del-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        var i = parseInt(btn.getAttribute("data-del-idx"), 10);
+        var updated = getQuizLinks();
+        updated.splice(i, 1);
+        saveQuizLinks(updated);
+        openQuizDriveModal();
+      };
+    });
+
+    document.getElementById("dq-add-btn").onclick = function () {
+      var title = (document.getElementById("dq-title").value || "").trim();
+      var url = toDirectOrViewUrl(document.getElementById("dq-url").value || "");
+      var sub = document.getElementById("dq-sub").value || "biology";
+      var msg = document.getElementById("dq-msg");
+
+      if (!title || !url) {
+        msg.style.color = "#fb7185";
+        msg.textContent = "कृपया Quiz का नाम और Drive लिंक दोनों भरें।";
+        return;
+      }
+
+      var cur = getQuizLinks();
+      cur.unshift({ title: title, url: url, sub: sub });
+      saveQuizLinks(cur);
+      openQuizDriveModal();
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button, a, .bento-card") : null;
+    if (!btn) return;
+    var txt = (btn.innerText || btn.textContent || "").toLowerCase();
+    var onclk = (btn.getAttribute("onclick") || "").toLowerCase();
+
+    if (
+      onclk.indexOf("neetpyqengine.start") !== -1 ||
+      btn.classList.contains("fb-quick-sub") ||
+      txt.indexOf("test series") !== -1 ||
+      txt.indexOf("mock test") !== -1
+    ) {
+      if (btn.closest && btn.closest("#drive-quiz-hub-modal")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openQuizDriveModal();
+    }
+  }, true);
+})();
+</script>
+<script>
+(function () {
+  var RANKER_KEY = "neet_ranker_history_v1";
+
+  function getHistory() {
+    try {
+      var d = JSON.parse(localStorage.getItem(RANKER_KEY) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory(arr) {
+    try {
+      localStorage.setItem(RANKER_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function getStudentName() {
+    try {
+      var cfg = JSON.parse(localStorage.getItem("neet_live_studio_cfg_v1") || "{}");
+      if (cfg && cfg.studentName) return cfg.studentName;
+    } catch (e) {}
+    return "Ankit Yadav";
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function openRankerSection() {
+    var old = document.getElementById("ranker-history-modal");
+    if (old) old.remove();
+
+    var allEntries = getHistory();
+
+    // Sort descending by score for Leaderboard Rank
+    var ranked = allEntries.slice().sort(function (a, b) {
+      return (Number(b.score) || 0) - (Number(a.score) || 0);
+    });
+
+    var leaderboardHtml = ranked.length
+      ? ranked.map(function (item, idx) {
+          var badge = idx === 0 ? "🥇 #1" : idx === 1 ? "🥈 #2" : idx === 2 ? "🥉 #3" : "#" + (idx + 1);
+          var borderCol = idx === 0 ? "#facc15" : idx === 1 ? "#cbd5e1" : idx === 2 ? "#fb923c" : "#334155";
+          return (
+            '<div style="background:#0c192e;border:1px solid ' + borderCol + ';border-radius:11px;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:800;color:#f8fafc;">' +
+                  '<span style="color:#fde047;margin-right:6px;">' + badge + '</span>' + escapeHtml(item.name) +
+                '</div>' +
+                '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + escapeHtml(item.testName) + ' • ' + escapeHtml(item.date || "") + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;flex-shrink:0;">' +
+                '<div style="font-size:13.5px;font-weight:800;color:#2dd4bf;">' + item.score + ' / ' + (item.total || 720) + '</div>' +
+                '<button type="button" data-rk-id="' + escapeHtml(item.id) + '" class="rk-del-item" style="margin-top:3px;background:transparent;border:none;color:#fb7185;font-size:11px;cursor:pointer;">Remove</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div style="padding:11px;border-radius:10px;background:#0f172a;border:1px dashed #334155;color:#94a3b8;font-size:12px;margin-bottom:10px;">अभी कोई Test History या Rank डेटा सेव नहीं है। नीचे नाम और स्कोर जोड़ें।</div>';
+
+    // Recent Test History (latest first)
+    var historyListHtml = allEntries.length
+      ? allEntries.map(function (item) {
+          var rankPos = ranked.findIndex(function (r) { return r.id === item.id; }) + 1;
+          return (
+            '<div style="padding:7px 9px;border-radius:8px;background:#081224;border:1px solid #1e293b;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">' +
+              '<div>' +
+                '<strong style="color:#e2e8f0;">' + escapeHtml(item.testName) + '</strong> ' +
+                '<span style="color:#94a3b8;">(' + escapeHtml(item.name) + ')</span>' +
+                '<div style="font-size:10.5px;color:#64748b;">' + escapeHtml(item.date || "") + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<span style="color:#5eead4;font-weight:800;">' + item.score + '/' + (item.total || 720) + '</span>' +
+                '<div style="font-size:10.5px;color:#fbbf24;font-weight:700;">Rank #' + rankPos + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : "";
+
+    var modal = document.createElement("div");
+    modal.id = "ranker-history-modal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.93);display:flex;align-items:center;justify-content:center;padding:14px;";
+
+    modal.innerHTML =
+      '<div style="width:100%;max-width:540px;max-height:86vh;overflow-y:auto;background:#070e1d;border:1.5px solid #facc15;border-radius:16px;padding:15px;color:#fff;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<strong style="color:#fde047;font-size:14.5px;">🏆 Ranker Board & Test History</strong>' +
+          '<button type="button" id="rk-close-btn" style="background:#1e293b;color:#fb7185;border:1px solid #fb7185;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>' +
+        '</div>' +
+
+        '<div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">📊 Overall Ranker List (Highest Score First)</div>' +
+        leaderboardHtml +
+
+        (historyListHtml
+          ? '<div style="font-size:12px;font-weight:800;color:#a7f3d0;margin:10px 0 6px;">🕒 Test History</div>' + historyListHtml
+          : "") +
+
+        '<div style="border-top:1px solid #1e293b;padding-top:10px;margin-top:10px;">' +
+          '<div style="font-size:12px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">➕ Add Test Score / Student Entry</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">' +
+            '<input id="rk-name" type="text" value="' + escapeHtml(getStudentName()) + '" placeholder="Student Name *" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:12px;" />' +
+            '<input id="rk-test" type="text" placeholder="Test Name (जैसे: Mock 1) *" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:12px;" />' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">' +
+            '<input id="rk-score" type="number" placeholder="Obtained Marks (जैसे: 645) *" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:12px;" />' +
+            '<input id="rk-total" type="number" value="720" placeholder="Total Marks (720)" style="padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:12px;" />' +
+          '</div>' +
+          '<button type="button" id="rk-save-btn" style="width:100%;padding:10px;border-radius:10px;background:#064e3b;color:#6ee7b7;border:1px solid #2dd4bf;font-weight:800;cursor:pointer;">💾 Save Score & Update Rank</button>' +
+          '<div id="rk-msg" style="font-size:12px;margin-top:6px;color:#fb7185;"></div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    document.getElementById("rk-close-btn").onclick = function () {
+      modal.remove();
+    };
+
+    modal.querySelectorAll(".rk-del-item").forEach(function (b) {
+      b.onclick = function () {
+        var delId = b.getAttribute("data-rk-id");
+        var filtered = getHistory().filter(function (x) { return x.id !== delId; });
+        saveHistory(filtered);
+        openRankerSection();
+      };
+    });
+
+    document.getElementById("rk-save-btn").onclick = function () {
+      var name = (document.getElementById("rk-name").value || "").trim();
+      var testName = (document.getElementById("rk-test").value || "").trim();
+      var scoreRaw = document.getElementById("rk-score").value;
+      var totalRaw = document.getElementById("rk-total").value || "720";
+      var msg = document.getElementById("rk-msg");
+
+      if (!name || !testName || scoreRaw === "") {
+        msg.textContent = "कृपया नाम, टेस्ट का नाम और मार्क्स भरें।";
+        return;
+      }
+
+      var now = new Date();
+      var dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+      var list = getHistory();
+      list.unshift({
+        id: "rk_" + Date.now(),
+        name: name,
+        testName: testName,
+        score: Number(scoreRaw),
+        total: Number(totalRaw) || 720,
+        date: dateStr
+      });
+      saveHistory(list);
+      openRankerSection();
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-module='rank'], .bento-card, button, a") : null;
+    if (!el) return;
+    if (el.closest && el.closest("#ranker-history-modal")) return;
+
+    var txt = (el.innerText || el.textContent || "").toLowerCase();
+    var onclk = (el.getAttribute("onclick") || "").toLowerCase();
+
+    if (
+      el.getAttribute("data-module") === "rank" ||
+      onclk.indexOf("'rank'") !== -1 ||
+      onclk.indexOf('"rank"') !== -1 ||
+      txt.indexOf("rank") !== -1
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openRankerSection();
+    }
+  }, true);
+})();
+</script>
+<script>
+(function () {
+  var AUTH_KEY = "neet_portal_auth_session_v1";
+
+  function getSession() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setSession(sess) {
+    try {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(sess));
+      try {
+        var cfg = JSON.parse(localStorage.getItem("neet_live_studio_cfg_v1") || "{}");
+        if (sess && sess.name) cfg.studentName = sess.name;
+        localStorage.setItem("neet_live_studio_cfg_v1", JSON.stringify(cfg));
+      } catch (err) {}
+    } catch (e) {}
+  }
+
+  function removeGate() {
+    var g = document.getElementById("neet-auth-gate");
+    if (g) g.remove();
+  }
+
+  function showAuthGate(forceOpen) {
+    if (!forceOpen && getSession()) return;
+    if (document.getElementById("neet-auth-gate")) return;
+
+    var generatedOtp = "";
+
+    var overlay = document.createElement("div");
+    overlay.id = "neet-auth-gate";
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:20000;background:rgba(2,6,23,0.96);display:flex;align-items:center;justify-content:center;padding:14px;";
+
+    overlay.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#081122;border:1.5px solid #2dd4bf;border-radius:18px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.65);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<strong style="color:#2dd4bf;font-size:16px;">🔐 NEET Portal Login</strong>' +
+          '<button type="button" id="auth-skip-top" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Skip (Optional)</button>' +
+        '</div>' +
+        '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;line-height:1.45;">मोबाइल नंबर वेरिफ़ाई करें, Google/अन्य प्लेटफ़ॉर्म चुनें, या Optional रूप से सीधे आगे बढ़ें।</p>' +
+
+        '<input id="auth-name" type="text" placeholder="आपका नाम (जैसे: Ankit Yadav)" style="width:100%;padding:9px 10px;margin-bottom:8px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:13px;" />' +
+
+        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
+          '<input id="auth-phone" type="tel" maxlength="10" placeholder="10-अंकों का मोबाइल नंबर" style="flex:1;padding:9px 10px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #334155;font-size:13px;" />' +
+          '<button type="button" id="auth-send-otp" style="padding:9px 12px;border-radius:10px;background:#0c4a6e;color:#7dd3fc;border:1px solid #38bdf8;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">Send OTP</button>' +
+        '</div>' +
+
+        '<div id="auth-otp-row" style="display:none;gap:6px;margin-bottom:8px;">' +
+          '<input id="auth-otp-input" type="text" maxlength="6" placeholder="OTP दर्ज करें" style="flex:1;padding:9px 10px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid #2dd4bf;font-size:13px;" />' +
+          '<button type="button" id="auth-verify-otp" style="padding:9px 12px;border-radius:10px;background:#064e3b;color:#6ee7b7;border:1px solid #2dd4bf;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">Verify &amp; Login</button>' +
+        '</div>' +
+
+        '<div id="auth-status" style="min-height:18px;font-size:12px;color:#fde047;margin-bottom:10px;"></div>' +
+
+        '<div style="border-top:1px solid #1e293b;padding-top:10px;margin-top:4px;">' +
+          '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:7px;">या अन्य प्लेटफ़ॉर्म से जारी रखें:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+            '<button type="button" class="auth-provider-btn" data-provider="Google" style="padding:9px;border-radius:10px;background:#111c33;color:#f8fafc;border:1px solid #38bdf8;font-size:12px;font-weight:800;cursor:pointer;">G Continue with Google</button>' +
+            '<button type="button" class="auth-provider-btn" data-provider="Other Platform" style="padding:9px;border-radius:10px;background:#111c33;color:#e2e8f0;border:1px solid #475569;font-size:12px;font-weight:800;cursor:pointer;">🔗 Other Platform</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<button type="button" id="auth-guest-btn" style="width:100%;margin-top:10px;padding:9px;border-radius:10px;background:transparent;color:#94a3b8;border:1px dashed #334155;font-size:12px;font-weight:700;cursor:pointer;">Continue Without Login (Optional)</button>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var statusEl = document.getElementById("auth-status");
+
+    function completeLogin(method, phoneVal) {
+      var nameVal = (document.getElementById("auth-name").value || "").trim();
+      if (!nameVal) {
+        nameVal = method === "Guest" ? "Guest Student" : "NEET Aspirant";
+      }
+      setSession({
+        loggedIn: method !== "Guest",
+        method: method,
+        name: nameVal,
+        phone: phoneVal || "",
+        time: Date.now()
+      });
+      removeGate();
+    }
+
+    document.getElementById("auth-skip-top").onclick = function () {
+      completeLogin("Guest", "");
+    };
+    document.getElementById("auth-guest-btn").onclick = function () {
+      completeLogin("Guest", "");
+    };
+
+    document.getElementById("auth-send-otp").onclick = function () {
+      var phone = (document.getElementById("auth-phone").value || "").replace(/\D/g, "");
+      if (phone.length !== 10) {
+        statusEl.style.color = "#fb7185";
+        statusEl.textContent = "कृपया सही 10-अंकों का मोबाइल नंबर डालें।";
+        return;
+      }
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("auth-otp-row").style.display = "flex";
+      statusEl.style.color = "#5eead4";
+      statusEl.textContent = "OTP भेजा गया (Demo OTP: " + generatedOtp + ") — दर्ज करके Verify दबाएं।";
+    };
+
+    document.getElementById("auth-verify-otp").onclick = function () {
+      var phone = (document.getElementById("auth-phone").value || "").replace(/\D/g, "");
+      var entered = (document.getElementById("auth-otp-input").value || "").trim();
+      if (!generatedOtp || entered !== generatedOtp) {
+        statusEl.style.color = "#fb7185";
+        statusEl.textContent = "OTP सही नहीं है। कृपया दोबारा जांचें।";
+        return;
+      }
+      completeLogin("Mobile OTP", phone);
+    };
+
+    overlay.querySelectorAll(".auth-provider-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        var prov = btn.getAttribute("data-provider") || "Other Platform";
+        completeLogin(prov, "");
+      };
+    });
+  }
+
+  window.openNEETAuthGate = function () {
+    showAuthGate(true);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { showAuthGate(false); });
+  } else {
+    showAuthGate(false);
+  }
+})();
+</script>
+<script src="neet_auth_and_loader.js"></script>
+</body>
+</html>

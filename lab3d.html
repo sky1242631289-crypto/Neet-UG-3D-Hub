@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChemViz 3D & 2D Lab - Molecular Explorer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Three.js CDN + OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header & Search Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <button id="btn-back" class="back-btn" title="Step Back to Previous Molecule" disabled>⬅ Back</button>
+        <span class="logo-dot"></span>
+        <h1>ChemViz <span class="badge">3D/2D</span></h1>
+      </div>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="molecule-input"
+          placeholder="Search by Name or Formula (e.g., Methane, Water, Cisplatin, SF6)..."
+          autocomplete="off"
+        />
+        <button id="search-btn" title="Explore Molecule">Explore</button>
+      </div>
+
+      <button id="lang-toggle" class="pill-btn" title="Switch Language">
+        🌐 <span id="lang-label">Hinglish</span>
+      </button>
+    </header>
+
+    <!-- Related Molecules & Quick Presets Bar -->
+    <div class="presets-bar" id="presets-bar">
+      <!-- Populated dynamically by ui.js -->
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left / Top: 3D & 2D Viewport -->
+      <section class="viewport-panel">
+        <!-- 3D Three.js Canvas -->
+        <div id="canvas-container"></div>
+
+        <!-- 2D Structural Diagram Canvas -->
+        <canvas id="canvas-2d" class="hidden"></canvas>
+
+        <!-- Floating Isomer Switcher (Cis / Trans) -->
+        <div id="isomer-controls" class="floating-card top-left hidden">
+          <span class="control-title" data-i18n="isomerTitle">Geometrical Isomer</span>
+          <div class="segmented-control">
+            <button id="btn-cis" class="seg-btn active">Cis</button>
+            <button id="btn-trans" class="seg-btn">Trans</button>
+          </div>
+          <div id="dipole-badge" class="dipole-tag">Dipole (μ) ≠ 0 (Polar)</div>
+        </div>
+
+        <!-- Top Right: 3D / 2D View Switcher -->
+        <div class="floating-card top-right">
+          <div class="segmented-control">
+            <button id="view-3d" class="seg-btn active">3D View</button>
+            <button id="view-2d" class="seg-btn">2D Structure</button>
+          </div>
+        </div>
+
+        <!-- Floating Display Controls -->
+        <div class="floating-card bottom-controls">
+          <button id="toggle-angles" class="ctrl-btn active" title="Toggle Bond Angles">📐 <span data-i18n="angles">Angles</span></button>
+          <button id="toggle-labels" class="ctrl-btn active" title="Toggle Atom Labels">🏷️ <span data-i18n="labels">Labels</span></button>
+          <button id="toggle-rotate" class="ctrl-btn active" title="Auto Rotate">🔄 <span data-i18n="rotate">Rotate</span></button>
+          <button id="reset-camera" class="ctrl-btn" title="Reset View">🎯 <span data-i18n="reset">Reset</span></button>
+        </div>
+
+        <!-- Atom Click Inspector Toast -->
+        <div id="atom-inspector" class="atom-toast hidden">
+          <span id="atom-info-text">Click any atom to inspect</span>
+          <button id="close-inspector">×</button>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Chemical Info & Related Molecules -->
+      <aside class="info-panel">
+        <div class="mol-header">
+          <div>
+            <h2 id="mol-name">Cisplatin</h2>
+            <p id="mol-formula" class="formula-text">[Pt(NH₃)₂Cl₂]</p>
+          </div>
+          <span id="mol-hybridization" class="hybrid-badge">dsp²</span>
+        </div>
+
+        <!-- Key Properties Grid -->
+        <div class="props-grid">
+          <div class="prop-card">
+            <span class="prop-label" data-i18n="geometry">Geometry</span>
+            <strong id="prop-geometry">Square Planar</strong>
+          </div>
+          <div class="prop-card">
+            <span class="prop-label" data-i18n="bondAngles">Bond Angles</span>
+            <strong id="prop-angles">90°, 180°</strong>
+          </div>
+          <div class="prop-card">
+            <span class="prop-label" data-i18n="isomerism">Isomerism</span>
+            <strong id="prop-isomerism">Cis-Trans (GI)</strong>
+          </div>
+          <div class="prop-card">
+            <span class="prop-label" data-i18n="magnetic">Magnetic / Dipole</span>
+            <strong id="prop-magnetic">Diamagnetic | μ ≠ 0</strong>
+          </div>
+        </div>
+
+        <!-- Related Molecules Section on Home Screen -->
+        <div class="related-section">
+          <span class="prop-label">🔗 Related Molecules (Same Geometry / Hybridization)</span>
+          <div id="related-chips" class="related-chips-grid"></div>
+        </div>
+
+        <!-- Tabs: Explanation | Isomerism | Bond Angles -->
+        <div class="info-tabs">
+          <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">Overview</button>
+          <button class="tab-btn" data-tab="isomer" data-i18n="tabIsomer">Cis / Trans</button>
+          <button class="tab-btn" data-tab="angles" data-i18n="tabAngles">Bond Angles</button>
+        </div>
+
+        <div class="tab-content" id="tab-content">
+          <!-- Populated dynamically by ui.js -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modular JavaScript Files -->
+  <script src="js/moleculesData.js"></script>
+  <script src="js/extraMoleculesData.js"></script>
+  <script src="js/geometryGenerator.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+    <script src="js/homePage.js"></script>
+  <script src="js/macroMoleculesData.js"></script>
+  <script src="js/advancedMoleculesPack.js"></script>
+  <script src="js/labEnhancements.js"></script>
+  <script src="js/cleanHudControls.js"></script>
+
+</body>
+</html>

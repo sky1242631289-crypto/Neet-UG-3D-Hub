@@ -1,4 +1,4 @@
-name: Build NEET WebView APK
+name: Build NEET WebView Release APK
 
 on:
   push:
@@ -34,6 +34,13 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/neet/spatialportal
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+
+          if [ -f "logo.png" ]; then
+            cp logo.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          fi
+
+          keytool -genkey -v -keystore app/release.keystore -alias neetkey -keyalg RSA -keysize 2048 -validity 10000 -storepass neet123456 -keypass neet123456 -dname "CN=NEET Spatial Portal, OU=Education, O=NeetHub, L=Prayagraj, S=UP, C=IN"
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -78,10 +85,19 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode 1
-                  versionName "1.0"
+                  versionName "1.0.0"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword "neet123456"
+                      keyAlias "neetkey"
+                      keyPassword "neet123456"
+                  }
               }
               buildTypes {
                   release {
+                      signingConfig signingConfigs.release
                       minifyEnabled false
                   }
               }
@@ -102,6 +118,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
                   android:label="NEET Spatial Portal"
                   android:usesCleartextTraffic="true"
                   android:theme="@style/Theme.AppCompat.NoActionBar">
@@ -161,11 +178,11 @@ jobs:
           }
           EOF
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build Signed Release APK
+        run: gradle assembleRelease --no-daemon
 
-      - name: Upload APK Artifact
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NEET-Spatial-Portal-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NEET-Spatial-Portal-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk
